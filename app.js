@@ -67,6 +67,13 @@ function bindEvents() {
   // Mic
   $('btn-mic').addEventListener('click', toggleRecording);
 
+  // Text input
+  $('btn-send').addEventListener('click', submitText);
+  $('txt-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitText(); }
+  });
+  $('txt-input').addEventListener('input', autoResize);
+
   // Preview
   $('btn-back').addEventListener('click', () => show('main'));
   $('btn-cancel').addEventListener('click', () => show('main'));
@@ -247,6 +254,26 @@ function stopRecording() {
   if (S.recognition) {
     try { S.recognition.stop(); } catch(_) {}
   }
+}
+
+function submitText() {
+  const inp  = $('txt-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  if (!isGoogleConnected()) {
+    toast('Verbind eerst met Google.', true);
+    requestGoogleToken();
+    return;
+  }
+  inp.value = '';
+  autoResize();
+  processTranscript(text);
+}
+
+function autoResize() {
+  const el = $('txt-input');
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
 }
 
 function resetMic() {

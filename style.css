@@ -410,19 +410,56 @@ input, textarea { font-family: inherit; }
   font-weight: 500;
 }
 
-/* ── Tip ────────────────────────────────────────────── */
-.tip-bar {
-  padding: 16px 24px calc(var(--safe-bot) + 20px);
+/* ── Text input bar ─────────────────────────────────── */
+.text-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px 16px calc(var(--safe-bot) + 12px);
   border-top: 1px solid var(--border);
   flex-shrink: 0;
+  background: var(--bg);
 }
-.tip-text {
-  font-size: 0.8rem;
-  color: var(--text2);
+
+.txt-input {
+  flex: 1;
+  background: var(--bg2);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 12px 16px;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-family: inherit;
   line-height: 1.5;
-  text-align: center;
+  resize: none;
+  outline: none;
+  max-height: 120px;
+  overflow-y: auto;
+  -webkit-appearance: none;
+  transition: border-color 0.2s;
+  user-select: text;
 }
-.tip-text em { color: var(--text); font-style: normal; }
+.txt-input:focus { border-color: var(--accent); }
+.txt-input::placeholder { color: var(--text2); }
+
+.btn-send {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, transform 0.1s;
+  -webkit-appearance: none;
+  box-shadow: 0 4px 16px rgba(10,132,255,0.35);
+}
+.btn-send svg { width: 18px; height: 18px; }
+.btn-send:active { background: var(--accent-dark); transform: scale(0.93); }
+.btn-send:disabled { background: var(--bg3); box-shadow: none; }
 
 /* ── Processing ─────────────────────────────────────── */
 .center-content {
