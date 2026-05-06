@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Voice Assistent">
+  <meta name="theme-color" content="#0d0d0d">
+  <title>Voice Assistent</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://accounts.google.com/gsi/client" onload="window._gsiReady=true;window._gsiCb&&window._gsiCb()" async></script>
+</head>
+<body>
+
+  <!-- ── SETUP ── -->
+  <div id="screen-setup" class="screen active">
+    <div class="setup-wrap">
+      <img src="icon.svg" class="setup-icon" alt="Voice Assistent">
+      <h1>Voice Assistent</h1>
+      <p class="setup-sub">Verbind je accounts om te beginnen.</p>
+
+      <div class="form-group">
+        <label for="inp-claude">Claude API Sleutel</label>
+        <div class="input-wrap">
+          <input type="password" id="inp-claude" placeholder="sk-ant-api03-…" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn-eye" id="btn-eye" aria-label="Toon sleutel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <p class="form-hint">Vind je sleutel op <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a></p>
+      </div>
+
+      <div class="form-group">
+        <label for="inp-gclient">Google OAuth Client ID</label>
+        <input type="text" id="inp-gclient" placeholder="123456789.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+        <p class="form-hint">Aanmaken via <a href="https://console.cloud.google.com" target="_blank">Google Cloud Console</a></p>
+      </div>
+
+      <details class="guide">
+        <summary>Hoe maak ik een Google Client ID aan?</summary>
+        <ol>
+          <li>Ga naar <strong>console.cloud.google.com</strong> en maak een project</li>
+          <li>Activeer <strong>Gmail API</strong> en <strong>Google Calendar API</strong></li>
+          <li>Ga naar <strong>APIs &amp; Services → Credentials</strong></li>
+          <li>Klik <strong>Create Credentials → OAuth 2.0 Client ID</strong></li>
+          <li>Kies <strong>Web application</strong></li>
+          <li>Voeg onder <em>Authorized JavaScript origins</em> toe:<br>
+            <code id="origin-display">laden…</code>
+          </li>
+          <li>Sla op en kopieer de <strong>Client ID</strong> hierboven</li>
+        </ol>
+      </details>
+
+      <button id="btn-setup-save" class="btn-primary btn-full">Opslaan &amp; beginnen →</button>
+      <p id="setup-error" class="error-msg" hidden></p>
+    </div>
+  </div>
+
+  <!-- ── MAIN ── -->
+  <div id="screen-main" class="screen">
+    <header class="app-header">
+      <span class="app-title">Voice Assistent</span>
+      <button id="btn-settings" class="btn-icon" aria-label="Instellingen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      </button>
+    </header>
+
+    <div class="google-bar" id="google-bar">
+      <div class="g-dot" id="g-dot"></div>
+      <span id="g-label">Google niet verbonden</span>
+      <button id="btn-google" class="btn-pill">Verbinden</button>
+    </div>
+
+    <div class="main-body">
+      <div class="mic-area">
+        <div class="mic-rings" id="mic-rings">
+          <div class="mic-ring r1"></div>
+          <div class="mic-ring r2"></div>
+          <div class="mic-ring r3"></div>
+        </div>
+        <button id="btn-mic" class="mic-btn" aria-label="Opnemen starten">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <rect x="9" y="2" width="6" height="13" rx="3"/>
+            <path d="M5 10a7 7 0 0014 0M12 19v3M8 22h8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </svg>
+        </button>
+      </div>
+
+      <p class="mic-label" id="mic-label">Tik om in te spreken</p>
+
+      <div class="transcript-card" id="transcript-card" hidden>
+        <p id="transcript-interim" class="transcript-interim"></p>
+        <p id="transcript-final" class="transcript-final"></p>
+      </div>
+    </div>
+
+    <div class="tip-bar">
+      <p class="tip-text">💡 <em>"Stuur een mail naar Jan dat ik morgen om 10 uur bij hem langskom"</em></p>
+    </div>
+  </div>
+
+  <!-- ── PROCESSING ── -->
+  <div id="screen-processing" class="screen">
+    <div class="center-content">
+      <div class="spinner"></div>
+      <p class="processing-label">Verwerken…</p>
+      <p class="processing-sub" id="processing-sub">Claude analyseert je bericht</p>
+    </div>
+  </div>
+
+  <!-- ── PREVIEW ── -->
+  <div id="screen-preview" class="screen">
+    <header class="app-header">
+      <button id="btn-back" class="btn-icon" aria-label="Terug">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span class="app-title" id="preview-heading">Controleer</span>
+      <div style="width:40px"></div>
+    </header>
+
+    <div class="preview-scroll">
+      <div id="preview-body" class="preview-body"></div>
+    </div>
+
+    <div class="preview-footer">
+      <button id="btn-confirm" class="btn-primary btn-full">Bevestigen</button>
+      <button id="btn-cancel" class="btn-ghost btn-full">Annuleren</button>
+    </div>
+  </div>
+
+  <!-- ── SUCCESS ── -->
+  <div id="screen-success" class="screen">
+    <div class="center-content">
+      <div class="success-ring">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2 id="success-title">Klaar!</h2>
+      <p id="success-sub" class="processing-sub"></p>
+      <button id="btn-new" class="btn-primary" style="margin-top:32px">Nieuwe actie</button>
+    </div>
+  </div>
+
+  <!-- ── ERROR TOAST ── -->
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
